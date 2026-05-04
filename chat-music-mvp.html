@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Music - Find Your Music Buddies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        .title-font { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+        .gold-accent { color: #d4af37; }
+        .avatar-ring { border: 2px solid #d4af37; }
+        .online-indicator { width: 12px; height: 12px; background: #10b981; border-radius: 50%; border: 2px solid #1a0a2e; }
+        .glass-morphism { background: rgba(22, 33, 62, 0.8); backdrop-filter: blur(8px); border: 1px solid rgba(212, 175, 55, 0.2); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        body { background: linear-gradient(to bottom right, #1a0a2e, #16213e, #0f3460); min-height: 100vh; margin: 0; }
+        .hidden { display: none !important; }
+        .pulse-heart { animation: pulse 0.6s ease-out; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .ai-bubble { position: fixed; bottom: 20px; right: 20px; z-index: 50; max-width: 400px; }
+        .ai-chat-window { max-height: 400px; overflow-y: auto; }
+        .ai-message { margin: 8px 0; padding: 10px; border-radius: 10px; }
+        .ai-user { background: #d4af37; color: #000; margin-left: 40px; }
+        .ai-bot { background: rgba(212, 175, 55, 0.2); color: #fff; margin-right: 40px; }
+        .mood-tag { display: inline-block; background: #d4af37; color: #000; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+        .track-gradient { background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); }
+        .button-gold { background: #d4af37; color: #000; font-weight: 600; border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: all 0.3s; }
+        .button-gold:hover { background: #e6c547; transform: translateY(-2px); }
+        .status-creator { background: rgba(22, 33, 62, 0.6); border: 1px solid #d4af37; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-[#1a0a2e] relative rounded-3xl shadow-2xl overflow-hidden flex flex-col h-screen max-h-screen border-2 border-[#d4af37]/30">
+            
+            <!-- Header -->
+            <div id="header" class="pt-6 px-4 pb-4 border-b border-[#d4af37]/20">
+                <div class="flex items-center justify-between mb-4">
+                    <div id="header-title" class="flex items-center gap-3">
+                        <div class="text-3xl">🎵</div>
+                        <div>
+                            <h1 class="title-font gold-accent text-lg">Chat Music</h1>
+                            <p class="text-xs text-gray-400">Find Your Vibe</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 relative">
+                        <button onclick="toggleNotifications()" class="relative p-2 hover:bg-[#16213e] rounded-lg transition">
+                            <svg class="w-5 h-5 gold-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                            <span id="notif-badge" class="notification-badge hidden">3</span>
+                        </button>
+                        <button onclick="toggleSettings()" class="p-2 hover:bg-[#16213e] rounded-lg transition">
+                            <svg class="w-5 h-5 gold-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <svg class="absolute left-3 top-3 w-4 h-4 gold-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="search-input" placeholder="Find music and buddies..." class="w-full bg-[#16213e] border-2 border-[#d4af37] rounded-full pl-10 pr-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-yellow-300">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-y-auto scrollbar-hide pb-24">
+                
+                <!-- HOME TAB -->
+                <div id="home-tab" class="px-4 space-y-4 fade-in pt-4">
+                    <!-- Status Creator -->
+                    <div class="status-creator">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-2xl">👤</span>
+                            <input type="text" id="status-input" placeholder="What are you listening to?" class="flex-1 bg-[#1a0a2e] border border-[#d4af37]/40 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none">
+                            <button onclick="openStatusCreator()" class="button-gold text-xs px-3">Post</button>
+                        </div>
+                        <div class="flex gap-2 flex-wrap text-xs">
+                            <span class="text-gray-400">Mood:</span>
+                            <button onclick="setMood('Chill')" class="mood-tag opacity-60 hover:opacity-100 transition">😎 Chill</button>
+                            <button onclick="setMood('Energetic')" class="mood-tag opacity-60 hover:opacity-100 transition">⚡ Energetic</button>
+                            <button onclick="setMood('Focus')" class="mood-tag opacity-60 hover:opacity-100 transition">🎯 Focus</button>
+                        </div>
+                    </div>
+
+                    <!-- Music Buddies -->
+                    <div>
+                        <h3 class="gold-accent text-sm font-bold mb-3 flex items-center gap-2">
+                            <span>👥</span> Your Music Buddies
+                        </h3>
+                        <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-2" id="buddies-scroll">
+                            <!-- Buddies will render here -->
+                        </div>
+                    </div>
+
+                    <!-- Feed -->
+                    <div>
+                        <h3 class="gold-accent text-sm font-bold mb-3">📰 Your Feed</h3>
+                        <div id="feed-container" class="space-y-3">
+                            <!-- Feed posts will render here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS TAB -->
+                <div id="charts-tab" class="px-4 space-y-4 fade-in pt-4 hidden">
+                    <div class="flex gap-2 flex-wrap">
+                        <select id="genre-filter" onchange="filterCharts()" class="bg-[#16213e] border border-[#d4af37] rounded-lg px-3 py-2 text-xs text-white">
+                            <option value="">All Genres</option>
+                            <option value="Pop">Pop</option>
+                            <option value="Hip Hop">Hip Hop</option>
+                            <option value="Indie">Indie</option>
+                            <option value="Electronic">Electronic</option>
+                            <option value="R&B">R&B</option>
+                        </select>
+                        <select id="time-filter" onchange="filterCharts()" class="bg-[#16213e] border border-[#d4af37] rounded-lg px-3 py-2 text-xs text-white">
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="alltime">All Time</option>
+                        </select>
+                    </div>
+                    <div id="charts-container" class="space-y-2">
+                        <!-- Charts will render here -->
+                    </div>
+                </div>
+
+                <!-- DISCOVER TAB -->
+                <div id="discover-tab" class="px-4 space-y-4 fade-in pt-4 hidden">
+                    <div class="flex gap-2 flex-wrap mb-3" id="genre-chips">
+                        <!-- Genre filter chips will render here -->
+                    </div>
+                    <div id="discover-container" class="space-y-3">
+                        <!-- Discovered users will render here -->
+                    </div>
+                </div>
+
+                <!-- FRIENDS TAB -->
+                <div id="friends-tab" class="px-4 space-y-4 fade-in pt-4 hidden">
+                    <div class="flex gap-2 mb-4">
+                        <button onclick="switchFriendsTab('all')" class="friends-tab-btn px-4 py-2 text-sm font-semibold rounded-lg bg-[#d4af37] text-black transition" data-tab="all">All Friends</button>
+                        <button onclick="switchFriendsTab('buddies')" class="friends-tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-gray-400 hover:text-yellow-400 transition" data-tab="buddies">Buddies ⭐</button>
+                        <button onclick="switchFriendsTab('requests')" class="friends-tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-gray-400 hover:text-yellow-400 transition relative" data-tab="requests">
+                            Requests
+                            <span id="requests-badge" class="notification-badge hidden">2</span>
+                        </button>
+                    </div>
+                    <div id="friends-container" class="space-y-3">
+                        <!-- Friends will render here -->
+                    </div>
+                </div>
+
+                <!-- PROFILE TAB -->
+                <div id="profile-tab" class="px-4 space-y-4 fade-in pt-4 hidden">
+                    <div class="glass-morphism rounded-2xl p-6 text-center">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-4xl mx-auto mb-4 avatar-ring">
+                            😊
+                        </div>
+                        <h2 class="title-font text-lg gold-accent mb-2" id="profile-name">Your Profile</h2>
+                        <p class="text-sm text-gray-300 mb-2" id="profile-bio">Music lover exploring new sounds</p>
+                        <div class="flex justify-around text-center mb-4">
+                            <div>
+                                <p class="gold-accent font-bold" id="followers-count">0</p>
+                                <p class="text-xs text-gray-400">Followers</p>
+                            </div>
+                            <div>
+                                <p class="gold-accent font-bold" id="following-count">0</p>
+                                <p class="text-xs text-gray-400">Following</p>
+                            </div>
+                            <div>
+                                <p class="gold-accent font-bold" id="buddies-count">0</p>
+                                <p class="text-xs text-gray-400">Buddies</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#16213e] rounded-lg p-4 mb-4">
+                            <label class="flex items-center gap-2 text-sm mb-3 cursor-pointer">
+                                <input type="checkbox" id="public-profile" onchange="updatePublicProfile()" class="w-4 h-4">
+                                <span class="gold-accent">Show my music taste publicly</span>
+                            </label>
+                            <p class="text-xs text-gray-400">When ON: You appear in genre discovery</p>
+                        </div>
+
+                        <div class="bg-[#16213e] rounded-lg p-4">
+                            <p class="text-xs gold-accent font-semibold mb-3">Your Favorite Genres</p>
+                            <div id="profile-genres" class="flex flex-wrap gap-2 justify-center">
+                                <!-- Genres will render here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#0f3460] to-[#16213e] border-t border-[#d4af37]/20 max-w-md mx-auto flex justify-around items-center h-16 rounded-b-3xl">
+                <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 py-3 px-4 transition gold-accent" data-tab="home">
+                    <span class="text-xl">🏠</span>
+                    <span class="text-xs">Home</span>
+                </button>
+                <button onclick="switchTab('charts')" class="nav-btn flex flex-col items-center gap-1 py-3 px-4 transition text-gray-400 hover:text-yellow-400" data-tab="charts">
+                    <span class="text-xl">📊</span>
+                    <span class="text-xs">Charts</span>
+                </button>
+                <button onclick="switchTab('discover')" class="nav-btn flex flex-col items-center gap-1 py-3 px-4 transition text-gray-400 hover:text-yellow-400" data-tab="discover">
+                    <span class="text-xl">🔍</span>
+                    <span class="text-xs">Discover</span>
+                </button>
+                <button onclick="switchTab('friends')" class="nav-btn flex flex-col items-center gap-1 py-3 px-4 transition text-gray-400 hover:text-yellow-400 relative" data-tab="friends">
+                    <span class="text-xl">👥</span>
+                    <span class="text-xs">Friends</span>
+                    <span id="friends-badge" class="notification-badge hidden">2</span>
+                </button>
+                <button onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-1 py-3 px-4 transition text-gray-400 hover:text-yellow-400" data-tab="profile">
+                    <span class="text-xl">👤</span>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant Bubble -->
+    <div class="ai-bubble hidden" id="ai-bubble">
+        <div class="glass-morphism rounded-2xl p-4 shadow-2xl border border-[#d4af37]/30">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="gold-accent font-bold text-sm">🤖 Music AI</h4>
+                <button onclick="toggleAI()" class="text-gray-400 hover:text-yellow-400">✕</button>
+            </div>
+            <div class="ai-chat-window" id="ai-chat">
+                <div class="ai-message ai-bot text-sm">
+                    Hi! 👋 I can help you find music by mood, create status posts, or share latest music news. What would you like?
+                </div>
+            </div>
+            <div class="flex gap-2 mt-3">
+                <input type="text" id="ai-input" placeholder="Ask me anything..." class="flex-1 bg-[#16213e] border border-[#d4af37] rounded-lg px-3 py-2 text-xs text-white placeholder-gray-400 focus:outline-none">
+                <button onclick="sendAIMessage()" class="button-gold text-xs px-3">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chat Button (always visible) -->
+    <button onclick="toggleAI()" class="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-500 shadow-lg hover:shadow-xl transition flex items-center justify-center text-2xl hover:scale-110" style="max-width: calc(100% - 48px);">
+        🤖
+    </button>
+
+    <script>
+        // ==================== DATA ====================
+        let appState = {
+            currentUser: {
+                id: 'user-1',
+                name: 'You',
+                avatar: '😊',
+                bio: 'Music lover exploring new sounds',
+                followers: 12,
+                following: 8,
+                buddies: 3,
+                favoriteGenres: ['Indie Pop', 'Electronic', 'Chill Lofi'],
+                currentlyPlaying: { track: 'Dreams', artist: 'Fleetwood Mac', duration: '3:27' },
+                isPublic: true,
+                mood: 'Chill',
+                sentRequests: [],
+                receivedRequests: []
+            },
+            
+            allUsers: [
+                { id: 'user-2', name: 'Alex', avatar: '👨‍🎤', genres: ['Indie Rock', 'Alternative'], currentlyPlaying: { track: 'Levitating', artist: 'Tove Lo' }, online: true, isPublic: true, isFriend: true, isBuddy: true },
+                { id: 'user-3', name: 'Chloe', avatar: '👩‍🎤', genres: ['Pop', 'R&B'], currentlyPlaying: { track: 'As It Was', artist: 'Harry Styles' }, online: true, isPublic: true, isFriend: true, isBuddy: true },
+                { id: 'user-4', name: 'Liam', avatar: '🎸', genres: ['Chill Lofi', 'Electronic', 'Lo-Fi Hip Hop'], currentlyPlaying: { track: 'Levitating', artist: 'Tove Lo' }, online: true, isPublic: true, isFriend: false, isBuddy: false },
+                { id: 'user-5', name: 'Mios', avatar: '🎹', genres: ['Hip Hop', 'Rap', 'Jazz'], currentlyPlaying: { track: 'Good as Hell', artist: 'Lizzo' }, online: false, isPublic: true, isFriend: false, isBuddy: false },
+                { id: 'user-6', name: 'Emma', avatar: '🎧', genres: ['Indie Pop', 'Folk'], currentlyPlaying: { track: 'Cruel Summer', artist: 'Bananarama' }, online: true, isPublic: true, isFriend: false, isBuddy: false },
+                { id: 'user-7', name: 'Drake', avatar: '🎤', genres: ['Electronic', 'Synthwave'], currentlyPlaying: { track: 'Blinding Lights', artist: 'The Weeknd' }, online: false, isPublic: true, isFriend: false, isBuddy: false },
+            ],
+
+            chartsSongs: [
+                { rank: 1, track: 'Blinding Lights', artist: 'The Weeknd', genre: 'Electronic', plays: '2.5M', cover: '🎵' },
+                { rank: 2, track: 'Levitating', artist: 'Tove Lo', genre: 'Pop', plays: '2.2M', cover: '🎵' },
+                { rank: 3, track: 'Good as Hell', artist: 'Lizzo', genre: 'R&B', plays: '1.9M', cover: '🎵' },
+                { rank: 4, track: 'As It Was', artist: 'Harry Styles', genre: 'Pop', plays: '1.8M', cover: '🎵' },
+                { rank: 5, track: 'Cruel Summer', artist: 'Bananarama', genre: 'Indie Pop', plays: '1.7M', cover: '🎵' },
+                { rank: 6, track: 'Dreams', artist: 'Fleetwood Mac', genre: 'Indie Rock', plays: '1.6M', cover: '🎵' },
+                { rank: 7, track: 'Midnight City', artist: 'M83', genre: 'Electronic', plays: '1.5M', cover: '🎵' },
+                { rank: 8, track: 'Take Me Out', artist: 'Franz Ferdinand', genre: 'Indie Rock', plays: '1.4M', cover: '🎵' },
+            ],
+
+            feed: [
+                {
+                    id: 'post-1',
+                    author: 'Alex',
+                    authorId: 'user-2',
+                    avatar: '👨‍🎤',
+                    track: { name: 'Levitating', artist: 'Tove Lo' },
+                    caption: 'Feeling this chill vibe.',
+                    mood: 'Chill',
+                    likes: 24,
+                    comments: 3,
+                    liked: false,
+                    timestamp: '2 hours ago',
+                    visibility: 'Everyone'
+                },
+                {
+                    id: 'post-2',
+                    author: 'Chloe',
+                    authorId: 'user-3',
+                    avatar: '👩‍🎤',
+                    track: { name: 'Blinding Lights', artist: 'The Weeknd' },
+                    caption: 'Just discovered this gem!',
+                    mood: 'Energetic',
+                    likes: 42,
+                    comments: 8,
+                    liked: false,
+                    timestamp: '4 hours ago',
+                    visibility: 'Everyone'
+                },
+            ],
+
+            notifications: [
+                { id: 1, type: 'follow', user: 'Liam', action: 'followed you' },
+                { id: 2, type: 'like', user: 'Alex', action: 'liked your post' },
+                { id: 3, type: 'buddy', user: 'Chloe', action: 'became your buddy!' }
+            ]
+        };
+
+        // ==================== UI FUNCTIONS ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('[id$="-tab"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('gold-accent');
+                btn.classList.add('text-gray-400');
+            });
+            event.target.closest('.nav-btn').classList.remove('text-gray-400');
+            event.target.closest('.nav-btn').classList.add('gold-accent');
+
+            if (tabName === 'charts') renderCharts();
+            if (tabName === 'discover') renderDiscover();
+            if (tabName === 'friends') renderFriends();
+            if (tabName === 'profile') renderProfile();
+            if (tabName === 'home') renderFeed();
+        }
+
+        function switchFriendsTab(type) {
+            document.querySelectorAll('.friends-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-[#d4af37]', 'text-black');
+                btn.classList.add('text-gray-400', 'hover:text-yellow-400');
+            });
+            event.target.classList.add('bg-[#d4af37]', 'text-black');
+            event.target.classList.remove('text-gray-400', 'hover:text-yellow-400');
+            renderFriends(type);
+        }
+
+        // ==================== HOME FEED ====================
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            container.innerHTML = appState.feed.map(post => `
+                <div class="glass-morphism rounded-2xl p-4 fade-in">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">${post.avatar}</span>
+                            <div>
+                                <p class="font-semibold text-sm">${post.author}</p>
+                                <p class="text-xs gold-accent">${post.timestamp}</p>
+                            </div>
+                        </div>
+                        <span class="mood-tag">${post.mood}</span>
+                    </div>
+                    <p class="text-sm mb-3 text-gray-300">"${post.caption}"</p>
+                    
+                    <div class="track-gradient rounded-xl p-3 mb-3 flex items-center gap-3 cursor-pointer hover:opacity-90 transition">
+                        <button class="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center text-black hover:bg-yellow-300 transition flex-shrink-0 text-lg">▶️</button>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-sm text-white truncate">${post.track.name}</p>
+                            <p class="text-xs text-gray-200 truncate">${post.track.artist}</p>
+                        </div>
+                        <button onclick="likeFeedPost('${post.id}')" class="flex-shrink-0 text-lg transition ${post.liked ? 'pulse-heart' : ''}">
+                            ${post.liked ? '❤️' : '🤍'}
+                        </button>
+                    </div>
+
+                    <div class="flex justify-between text-xs text-gray-400">
+                        <button onclick="likeFeedPost('${post.id}')" class="flex items-center gap-1 hover:text-yellow-400 transition cursor-pointer">❤️ ${post.likes}</button>
+                        <span class="flex items-center gap-1 cursor-pointer hover:text-yellow-400 transition">💬 ${post.comments}</span>
+                        <span class="flex items-center gap-1 cursor-pointer hover:text-yellow-400 transition">↗️ Share</span>
+                    </div>
+                </div>
+            `).join('');
+
+            renderBuddies();
+        }
+
+        function renderBuddies() {
+            const buddies = appState.allUsers.filter(u => u.isBuddy);
+            const container = document.getElementById('buddies-scroll');
+            container.innerHTML = buddies.map(buddy => `
+                <div class="flex flex-col items-center gap-2 min-w-fit">
+                    <div class="relative">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-2xl avatar-ring">
+                            ${buddy.avatar}
+                        </div>
+                        ${buddy.online ? '<div class="online-indicator absolute bottom-0 right-0"></div>' : ''}
+                    </div>
+                    <p class="text-xs font-medium text-center">${buddy.name}</p>
+                    <p class="text-xs gold-accent">${buddy.online ? 'active' : 'away'}</p>
+                </div>
+            `).join('');
+        }
+
+        function likeFeedPost(postId) {
+            const post = appState.feed.find(p => p.id === postId);
+            if (post) {
+                post.liked = !post.liked;
+                post.likes += post.liked ? 1 : -1;
+                renderFeed();
+            }
+        }
+
+        function openStatusCreator() {
+            const caption = document.getElementById('status-input').value;
+            if (!caption.trim()) {
+                alert('Please describe what you\'re listening to!');
+                return;
+            }
+
+            const newPost = {
+                id: 'post-' + Date.now(),
+                author: appState.currentUser.name,
+                authorId: appState.currentUser.id,
+                avatar: appState.currentUser.avatar,
+                track: appState.currentUser.currentlyPlaying,
+                caption: caption,
+                mood: appState.currentUser.mood || 'Chill',
+                likes: 0,
+                comments: 0,
+                liked: false,
+                timestamp: 'now',
+                visibility: 'Everyone'
+            };
+
+            appState.feed.unshift(newPost);
+            document.getElementById('status-input').value = '';
+            renderFeed();
+            showNotification('✨ Posted to your feed!');
+        }
+
+        function setMood(mood) {
+            appState.currentUser.mood = mood;
+            renderFeed();
+        }
+
+        // ==================== CHARTS ====================
+        function renderCharts() {
+            const container = document.getElementById('charts-container');
+            const genre = document.getElementById('genre-filter').value;
+            let songs = appState.chartsSongs;
+
+            if (genre) {
+                songs = songs.filter(s => s.genre === genre);
+            }
+
+            container.innerHTML = songs.map((song, idx) => `
+                <div class="glass-morphism rounded-lg p-3 flex items-center gap-3 hover:border-yellow-400 transition cursor-pointer">
+                    <div class="text-lg font-bold gold-accent w-6">#${song.rank}</div>
+                    <div class="text-2xl flex-shrink-0">${song.cover}</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm truncate">${song.track}</p>
+                        <p class="text-xs text-gray-400 truncate">${song.artist} • ${song.genre}</p>
+                        <p class="text-xs gold-accent">${song.plays} plays</p>
+                    </div>
+                    <button class="button-gold text-xs px-3">Add</button>
+                </div>
+            `).join('');
+        }
+
+        function filterCharts() {
+            renderCharts();
+        }
+
+        // ==================== DISCOVER ====================
+        function renderDiscover() {
+            const genres = ['All', 'Indie Pop', 'Electronic', 'Hip Hop', 'Pop', 'R&B'];
+            const chipsContainer = document.getElementById('genre-chips');
+            
+            chipsContainer.innerHTML = genres.map(g => `
+                <button onclick="filterByGenre('${g}')" class="px-4 py-2 rounded-full text-xs font-semibold border border-[#d4af37] gold-accent hover:bg-[#d4af37] hover:text-black transition">
+                    ${g}
+                </button>
+            `).join('');
+
+            const publicUsers = appState.allUsers.filter(u => u.isPublic && u.id !== appState.currentUser.id);
+            const container = document.getElementById('discover-container');
+
+            container.innerHTML = publicUsers.map(user => `
+                <div class="glass-morphism rounded-xl p-4 flex items-center justify-between fade-in">
+                    <div class="flex items-center gap-3 flex-1">
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-xl avatar-ring">
+                                ${user.avatar}
+                            </div>
+                            ${user.online ? '<div class="online-indicator absolute bottom-0 right-0"></div>' : ''}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-sm">${user.name}</p>
+                            <p class="text-xs gold-accent">Genres: ${user.genres.slice(0, 2).join(', ')}</p>
+                            <p class="text-xs text-gray-400 truncate">Now: ${user.currentlyPlaying.track}</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleFollow('${user.id}')" class="button-gold text-xs px-3 ${user.isFriend ? 'opacity-60' : ''}">
+                        ${user.isFriend ? 'Following' : 'Follow'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterByGenre(genre) {
+            // Filter logic can be added here
+            renderDiscover();
+        }
+
+        function toggleFollow(userId) {
+            const user = appState.allUsers.find(u => u.id === userId);
+            if (user) {
+                user.isFriend = !user.isFriend;
+                appState.currentUser.following += user.isFriend ? 1 : -1;
+                renderDiscover();
+                showNotification(user.isFriend ? `✅ Following ${user.name}!` : `❌ Unfollowed ${user.name}`);
+            }
+        }
+
+        // ==================== FRIENDS ====================
+        function renderFriends(type = 'all') {
+            const container = document.getElementById('friends-container');
+            let users = appState.allUsers;
+
+            if (type === 'buddies') {
+                users = users.filter(u => u.isBuddy);
+            } else if (type === 'all') {
+                users = users.filter(u => u.isFriend);
+            } else if (type === 'requests') {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-gray-400 text-sm">You have 2 pending requests</p>
+                        <div class="space-y-2 mt-4">
+                            <div class="glass-morphism rounded-lg p-3 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xl">🎸</span>
+                                    <div>
+                                        <p class="text-sm font-semibold">Liam</p>
+                                        <p class="text-xs text-gray-400">wants to be friends</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="button-gold text-xs px-2">Accept</button>
+                                    <button class="text-xs px-2 border border-gray-400 rounded">Decline</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = users.map(user => `
+                <div class="glass-morphism rounded-lg p-4 flex items-center justify-between fade-in">
+                    <div class="flex items-center gap-3 flex-1">
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-xl avatar-ring">
+                                ${user.avatar}
+                            </div>
+                            ${user.online ? '<div class="online-indicator absolute bottom-0 right-0"></div>' : ''}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm">${user.name}</p>
+                                ${user.isBuddy ? '<span class="text-xs gold-accent">⭐ Buddy</span>' : ''}
+                            </div>
+                            <p class="text-xs text-gray-400">Now: ${user.currentlyPlaying.track}</p>
+                        </div>
+                    </div>
+                    <button class="button-gold text-xs px-3">Message</button>
+                </div>
+            `).join('');
+        }
+
+        // ==================== PROFILE ====================
+        function renderProfile() {
+            document.getElementById('profile-name').textContent = appState.currentUser.name;
+            document.getElementById('profile-bio').textContent = appState.currentUser.bio;
+            document.getElementById('followers-count').textContent = appState.currentUser.followers;
+            document.getElementById('following-count').textContent = appState.currentUser.following;
+            document.getElementById('buddies-count').textContent = appState.currentUser.buddies;
+            document.getElementById('public-profile').checked = appState.currentUser.isPublic;
+
+            const genresContainer = document.getElementById('profile-genres');
+            genresContainer.innerHTML = appState.currentUser.favoriteGenres.map(genre => `
+                <span class="bg-[#d4af37] text-black text-xs px-3 py-1 rounded-full font-semibold">${genre}</span>
+            `).join('');
+        }
+
+        function updatePublicProfile() {
+            appState.currentUser.isPublic = document.getElementById('public-profile').checked;
+            showNotification(appState.currentUser.isPublic ? '🔓 Profile is now public' : '🔒 Profile is now private');
+        }
+
+        // ==================== AI ASSISTANT ====================
+        function toggleAI() {
+            const bubble = document.getElementById('ai-bubble');
+            bubble.classList.toggle('hidden');
+            if (!bubble.classList.contains('hidden')) {
+                document.getElementById('ai-input').focus();
+            }
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatDiv = document.getElementById('ai-chat');
+            chatDiv.innerHTML += `<div class="ai-message ai-user text-sm">${message}</div>`;
+
+            const response = getAIResponse(message);
+            setTimeout(() => {
+                chatDiv.innerHTML += `<div class="ai-message ai-bot text-sm">${response}</div>`;
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            }, 500);
+
+            input.value = '';
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        function getAIResponse(message) {
+            const lower = message.toLowerCase();
+
+            if (lower.includes('mood') || lower.includes('find') || lower.includes('song')) {
+                return `🎵 Found some great ${appState.currentUser.mood} tracks:<br>• Levitating - Tove Lo<br>• Blinding Lights - The Weeknd<br>• Dreams - Fleetwood Mac<br><button onclick="openStatusCreator()" class="text-xs button-gold mt-2">Post to Status</button>`;
+            }
+            if (lower.includes('news') || lower.includes('trending') || lower.includes('release')) {
+                return `📰 Latest Music News:<br>🔥 Taylor Swift breaks Spotify record<br>🎵 The Weeknd releases new album<br>🎤 Billie Eilish announces tour dates`;
+            }
+            if (lower.includes('follow') || lower.includes('friend')) {
+                return `👥 To follow someone:<br>1. Go to Discover tab<br>2. Find someone by genre<br>3. Click Follow<br>4. They can follow back to become buddies! 🌟`;
+            }
+            if (lower.includes('public') || lower.includes('profile')) {
+                return `🔓 To make your profile public:<br>Go to Profile tab → Toggle "Show my music taste publicly" → You'll appear in Discover for others! 🎵`;
+            }
+            return `🤖 I can help with:<br>• Find music by mood ("find relaxing songs")<br>• Post to status<br>• Music news & releases<br>• Guide you through features<br><br>What would you like?`;
+        }
+
+        // ==================== UTILS ====================
+        function showNotification(message) {
+            const badge = document.getElementById('notif-badge');
+            badge.classList.remove('hidden');
+            const currentCount = parseInt(badge.textContent) || 0;
+            badge.textContent = currentCount + 1;
+        }
+
+        function toggleNotifications() {
+            alert('You have 3 notifications:\n✅ Following 2 new buddies\n❤️ 5 new likes on your posts\n💬 New message from Alex');
+        }
+
+        function toggleSettings() {
+            alert('⚙️ Settings\n• Dark mode (enabled)\n• Notifications (on)\n• Privacy: Public\n\nMore settings coming soon!');
+        }
+
+        // ==================== INIT ====================
+        window.addEventListener('load', () => {
+            renderFeed();
+            renderProfile();
+        });
+
+        // Enter key for messages
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && document.getElementById('ai-input') === document.activeElement) {
+                sendAIMessage();
+            }
+        });
+    </script>
+</body>
+</html>
